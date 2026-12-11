@@ -220,6 +220,8 @@ auto type_call_host(mblas_data_type type, Args... args) {
       return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_8F_UE4M3:
       return call(static_cast<float *>(nullptr));
+    case mblas_data_type::MBLAS_R_8F_UE8M0:
+      return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_8F_E5M2:
       return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_4F_E2M1:
@@ -266,6 +268,8 @@ auto type_call_dev(mblas_data_type type, Args... args)
       return tFunc<__nv_fp8_e4m3>()(args...);
     case mblas_data_type::MBLAS_R_8F_UE4M3:
       return tFunc<__nv_fp8_e4m3>()(args...);
+    case mblas_data_type::MBLAS_R_8F_UE8M0:
+      return tFunc<__nv_fp8_storage_t>()(args...);
     case mblas_data_type::MBLAS_R_8F_E5M2:
       return tFunc<__nv_fp8_e5m2>()(args...);
 #if (ENABLE_CUDA_FP4)
