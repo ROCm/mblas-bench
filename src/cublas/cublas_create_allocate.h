@@ -12,6 +12,7 @@
 #include <complex>
 #include <random>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -239,7 +240,7 @@ auto type_call_host(mblas_data_type type, Args... args) {
     case mblas_data_type::MBLAS_C_32I:
       return call(static_cast<std::complex<__int32_t> *>(nullptr));
     default:
-      return call(static_cast<double *>(nullptr));
+      throw std::invalid_argument("Unsupported CUDA host data type: " + std::to_string(static_cast<int>(type)));
   }
 }
 
@@ -289,6 +290,6 @@ auto type_call_dev(mblas_data_type type, Args... args)
     case mblas_data_type::MBLAS_C_32I:
       return tFunc<std::complex<__int32_t>>()(args...);
     default:
-      return tFunc<double>()(args...);
+      throw std::invalid_argument("Unsupported CUDA device data type: " + std::to_string(static_cast<int>(type)));
   }
 }
