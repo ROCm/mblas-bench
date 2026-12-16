@@ -12,6 +12,7 @@
 #include <complex>
 #include <random>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -220,6 +221,8 @@ auto type_call_host(mblas_data_type type, Args... args) {
       return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_8F_UE4M3:
       return call(static_cast<float *>(nullptr));
+    case mblas_data_type::MBLAS_R_8F_UE8M0:
+      return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_8F_E5M2:
       return call(static_cast<float *>(nullptr));
     case mblas_data_type::MBLAS_R_4F_E2M1:
@@ -237,7 +240,7 @@ auto type_call_host(mblas_data_type type, Args... args) {
     case mblas_data_type::MBLAS_C_32I:
       return call(static_cast<std::complex<__int32_t> *>(nullptr));
     default:
-      return call(static_cast<double *>(nullptr));
+      throw std::invalid_argument("Unsupported CUDA host data type: " + std::to_string(static_cast<int>(type)));
   }
 }
 
@@ -266,6 +269,8 @@ auto type_call_dev(mblas_data_type type, Args... args)
       return tFunc<__nv_fp8_e4m3>()(args...);
     case mblas_data_type::MBLAS_R_8F_UE4M3:
       return tFunc<__nv_fp8_e4m3>()(args...);
+    case mblas_data_type::MBLAS_R_8F_UE8M0:
+      return tFunc<__nv_fp8_storage_t>()(args...);
     case mblas_data_type::MBLAS_R_8F_E5M2:
       return tFunc<__nv_fp8_e5m2>()(args...);
 #if (ENABLE_CUDA_FP4)
@@ -285,6 +290,6 @@ auto type_call_dev(mblas_data_type type, Args... args)
     case mblas_data_type::MBLAS_C_32I:
       return tFunc<std::complex<__int32_t>>()(args...);
     default:
-      return tFunc<double>()(args...);
+      throw std::invalid_argument("Unsupported CUDA device data type: " + std::to_string(static_cast<int>(type)));
   }
 }
