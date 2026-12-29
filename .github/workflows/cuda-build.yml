@@ -38,6 +38,9 @@ jobs:
       - name: Build mblas-bench
         run: cmake --build build -j
 
+      - name: Run host tests
+        run: ctest --test-dir build -L host --output-on-failure --no-tests=error
+
       - name: Build Summary
         if: always()
         run: |

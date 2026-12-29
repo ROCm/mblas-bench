@@ -14,6 +14,14 @@
 
 #include "mblas_data_type.h"
 
+namespace mblas_init_detail {
+#ifdef MBLAS_TEST_SEED
+int seed();  // Defined only in the host initialization test.
+#else
+inline int seed() { return std::random_device{}(); }
+#endif
+}  // namespace mblas_init_detail
+
 // Throws if the OpenMP runtime that runs a parallel region is not the one answering
 // omp_get_thread_num(). That happens when code compiled by one compiler is linked against
 // another compiler's OpenMP runtime (for example clang code on libomp with omp_* bound to
@@ -144,8 +152,7 @@ void fill_rand_host_rand_int_alternating(void **ptr_array, long rows_A, long col
 template <typename T>
 void fill_rand_host_normal_float(void **ptr_array, long rows_A, long cols_A, long ld, int batch,
                              long long int stride, int flush_batch_count, float mean = 0.0f, float std_dev = 1.0f) {
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   check_openmp_runtime();
   #pragma omp parallel
   {
@@ -169,8 +176,7 @@ void fill_rand_host_normal_float(void **ptr_array, long rows_A, long cols_A, lon
 template <typename T>
 void fill_rand_host_uniform(void **ptr_array, long rows_A, long cols_A, long ld, int batch,
                            long long int stride, int flush_batch_count, float min_val = 0.0f, float max_val = 1.0f) {
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   check_openmp_runtime();
   #pragma omp parallel
   {
@@ -196,8 +202,7 @@ template <typename T>
 void fill_rand_host_pow2_binomial_reference(void **ptr_array, long rows_A, long cols_A, long ld, int batch,
                                             long long int stride, int flush_batch_count, int n = 10,
                                             int center = 0) {
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   check_openmp_runtime();
   #pragma omp parallel
   {
@@ -248,8 +253,7 @@ void fill_rand_host_pow2_binomial(void **ptr_array, long rows_A, long cols_A, lo
   for (int k = 0; k <= trials; k++) {
     pow2_values[k] = T(std::ldexp(T(1), k - (n + 1) + center));
   }
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   check_openmp_runtime();
   #pragma omp parallel
   {
@@ -303,8 +307,7 @@ template <typename T>
 void fill_rand_host_uniform_trig(void **ptr_array, long rows_A, long cols_A, long ld, int batch,
                                  long long int stride, int flush_batch_count,
                                  bool isSin) {
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   const long long span = static_cast<long long>(rows_A) * static_cast<long long>(cols_A);
   check_openmp_runtime();
   #pragma omp parallel
@@ -397,8 +400,8 @@ void initHost<T>::operator()(mblas_data_type type, std::string initialization, v
   } else if (!filename.empty()) {
     fill_rand_host_csv<T>(ptr_array, rows_A, cols_A, ld, batch, stride, flush_batch_count, filename);
   } else if (initialization == "rand_int") {
-    std::random_device r;
-    fill_rand_host_rand_int_alternating<T>(ptr_array, rows_A, cols_A, ld, batch, stride, flush_batch_count, control, r());
+    fill_rand_host_rand_int_alternating<T>(ptr_array, rows_A, cols_A, ld, batch, stride, flush_batch_count,
+                                           control, mblas_init_detail::seed());
   } else if (initialization == "trig_float") {
     if constexpr (std::is_floating_point_v<T>) {
       fill_rand_host_trig_float<T>(ptr_array, rows_A, cols_A, ld, batch, stride, flush_batch_count, control, constant);

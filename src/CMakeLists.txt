@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD 17)
 project(mblas_bench LANGUAGES CXX)
 #set(CMAKE_CXX_COMPILER_ID "Clang")
 
+include(CTest)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(WITH_ROCM "Build with ROCm support" OFF)
 option(WITH_HIPBLASLT "Build with hipblaslt support" OFF)
@@ -40,6 +42,10 @@ endif()
 
 if (WITH_CUDA)
     add_subdirectory(cublas)
+endif()
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
 endif()
 
 add_executable(
@@ -100,6 +106,10 @@ target_link_libraries(mblas-bench PUBLIC
     -fopenmp
     yaml-cpp::yaml-cpp
 )
+
+if(NOT WITH_HIP AND NOT WITH_CUDA)
+    target_link_libraries(mblas-bench PRIVATE mblasgeneric)
+endif()
 
 if (WITH_HIP)
     target_link_libraries(mblas-bench PRIVATE

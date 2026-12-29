@@ -75,8 +75,7 @@ void fill_host_uniform_native(const mblas_data_type &type, void **ptr_array, lon
   const int packing = type.get_packing_count();
   const long long n_bytes = (n_elements + packing - 1) / packing;
 
-  std::random_device r;
-  int random_dev_seed = r();
+  const int random_dev_seed = mblas_init_detail::seed();
   check_openmp_runtime();
   #pragma omp parallel
   {
